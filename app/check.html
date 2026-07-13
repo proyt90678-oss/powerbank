@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Hydra Paints - Redeem Code</title>
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: #050b16;
+            color: #fff;
+            padding-bottom: 40px;
+            max-width: 480px;
+            margin: auto;
+            min-height: 100vh;
+        }
+
+        /* VARIABLES */
+        :root {
+            --black: #050b16;
+            --black2: #0b1220;
+            --blue: #0066ff;
+            --blue2: #00b7ff;
+            --blue-dark: #003b99;
+            --blue-soft: rgba(0, 102, 255, .12);
+            --border: rgba(255, 255, 255, .08);
+            --text: #ffffff;
+            --muted: #94a3b8;
+        }
+
+        /* TOP HEADER */
+        .page-topbar {
+            background: linear-gradient(135deg, #020617 0%, #003b99 45%, #00b7ff 100%) !important;
+            box-shadow: 0 10px 30px rgba(0, 102, 255, .35);
+            padding: 18px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 800;
+            color: white;
+            position: relative;
+        }
+
+        .page-topbar a {
+            position: absolute;
+            left: 18px;
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        /* CARDS */
+        .card {
+            background: linear-gradient(145deg, #0b1220, #050b16);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, .5), inset 0 0 20px rgba(0, 102, 255, .05);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* BUTTONS */
+        .redeem-submit, .gift-claim-btn {
+            background: linear-gradient(90deg, #0066ff, #00b7ff) !important;
+            color: white !important;
+            border: none;
+            box-shadow: 0 0 20px rgba(0, 183, 255, .5);
+            cursor: pointer;
+            font-weight: 700;
+            transition: .25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .redeem-submit:hover, .gift-claim-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(0, 183, 255, .8);
+        }
+
+        /* ACTIVE NAV */
+        .nav-item.active { color: #00b7ff !important; }
+        .nav-item { color: #64748b; background: #050b16; }
+
+        /* TEXT COLORS */
+        .reward-amount, .reward-currency, .modal-title { color: #00b7ff !important; }
+        .lbl, .feed-time, .feed-desc { color: #94a3b8 !important; }
+
+        /* INPUTS */
+        .code-input-wrapper {
+            display: flex;
+            background: #0b1220;
+            border: 1px solid rgba(0, 183, 255, .25);
+            border-radius: 30px;
+            overflow: hidden;
+            padding: 4px;
+            margin-top: 15px;
+        }
+
+        .code-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            padding: 12px 18px;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .redeem-submit {
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 14px;
+        }
+
+        /* REWARD DISPLAY CARD BRIGHTNESS FIX */
+        .reward-preview-box {
+            background: rgba(11, 18, 32, 0.8);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 20px 12px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .reward-amount {
+            font-size: 42px;
+            font-weight: 900;
+            margin-top: 5px;
+            letter-spacing: -1px;
+        }
+
+        .reward-currency { font-size: 24px; font-weight: 700; }
+
+        /* STAT CHIPS ROW */
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .info-row:last-child { border-bottom: none; }
+
+        .info-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+        .info-label i { color: #00b7ff; }
+
+        .stats-chip {
+            background: rgba(0, 102, 255, 0.15);
+            border: 1px solid rgba(0, 183, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #00b7ff;
+        }
+
+        /* RULES LIST */
+        .rule-list { list-style: none; }
+        .rule-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 13.5px;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+        .rule-list li i { color: #00b7ff; margin-top: 3px; }
+
+        /* ULTRA SMOOTH POPUP ANIMATION STYLES */
+        .gift-popup {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease-in-out;
+        }
+
+        .gift-popup.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .gift-popup-content {
+            width: 100%;
+            max-width: 380px;
+            background: linear-gradient(145deg, #111827, #020617);
+            color: white;
+            border: 1px solid rgba(0, 183, 255, .2);
+            box-shadow: 0 0 50px rgba(0, 102, 255, .35);
+            padding: 30px 24px;
+            border-radius: 28px;
+            text-align: center;
+            position: relative;
+            transform: scale(0.6) translateY(40px);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .gift-popup.show .gift-popup-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .gift-input {
+            width: 100%;
+            background: #0b1220;
+            border: 1px solid rgba(0, 183, 255, .25);
+            padding: 14px;
+            border-radius: 30px;
+            color: white;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            outline: none;
+            margin: 18px 0;
+        }
+
+        .gift-claim-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 30px;
+            font-size: 15px;
+        }
+
+        .close-gift {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 15px;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: underline;
+        }
+
+        @media(max-width:480px){
+            .card { border-radius: 18px; }
+            .reward-amount { font-size: 36px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-topbar">
+    <a href="/home.html"><i class="fas fa-arrow-left"></i></a>
+    Rewards Center
+</div>
+
+<div style="padding: 20px 16px;">
+    <div class="card">
+        <div style="text-align: center; margin-bottom: 8px;">
+            <div style="font-size: 22px; font-weight: 800; color: #00b7ff;">Redeem Code</div>
+            <div style="font-size: 14px; color: #94a3b8; margin-top: 6px;">Enter your exclusive reward code & get bonus instantly</div>
+        </div>
+
+        <div class="reward-preview-box">
+            <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #00b7ff; font-weight: 700;">
+                <i class="fas fa-gift"></i> Each Code Value
+            </div>
+            <div class="reward-amount">₹<span id="rewardPreviewAmount">5</span><span class="reward-currency">.00</span></div>
+            <div style="font-size: 12px; color: #64748b; margin-top: 2px;">+ bonus wallet credit</div>
+        </div>
+
+        <form id="redeemCodeForm">
+            <div class="code-input-wrapper">
+                <input type="text" id="redeemCodeInput" class="code-input" placeholder="XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+                <button type="submit" id="redeemSubmitBtn" class="redeem-submit">
+                    <i class="fas fa-ticket-alt"></i> Redeem
+                </button>
+            </div>
+            <div style="font-size: 12px; margin-top: 14px; text-align: center; color: #64748b;">
+                <i class="fas fa-shield-alt" style="color: #00b7ff;"></i> Secure & Instant Redemption
+            </div>
+        </form>
+
+        <div style="margin-top: 25px; background: rgba(11, 18, 32, 0.5); border-radius: 20px; padding: 6px 16px;">
+            <div class="info-row">
+                <div class="info-label"><i class="fas fa-calendar-check"></i> Today’s earnings</div>
+                <div class="stats-chip" id="todayEarnDisplay">₹0.00</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label"><i class="fas fa-wallet"></i> Main Balance</div>
+                <div class="stats-chip" id="mainBalanceDisplay">₹0.00</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label"><i class="fas fa-chart-line"></i> VIP Bonus Rate</div>
+                <div class="stats-chip" id="vipBonusDisplay">Level 0 · +0%</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 18px;">
+            <i class="fas fa-info-circle" style="color: #00b7ff; font-size: 20px;"></i>
+            <span style="font-weight: 700; font-size: 16px;">How to redeem</span>
+        </div>
+        <ul class="rule-list">
+            <li><i class="fas fa-check-circle"></i> Enter a valid reward code (e.g., PAINTS50, ASIANVIP)</li>
+            <li><i class="fas fa-coins"></i> Each code adds ₹2 – ₹50 directly to wallet</li>
+            <li><i class="fas fa-infinity"></i> Unlimited redemptions (daily cap may apply)</li>
+            <li><i class="fas fa-clock"></i> Codes are single-use per account</li>
+            <li><i class="fas fa-gem"></i> Special event codes give bonus rewards!</li>
+        </ul>
+    </div>
+</div>
+
+<div id="giftPop" class="gift-popup">
+    <div class="gift-popup-content">
+        <div style="font-size:56px; margin-bottom:12px;">🎁✨</div>
+        <h3 style="color:#00b7ff; font-size: 22px; font-weight: 800;">Special Gift!</h3>
+        <p style="color:#94a3b8; font-size: 14px; margin-top: 4px;">Enter your reward code to unlock</p>
+        
+        <input type="text" id="giftCode" class="gift-input" placeholder="ENTER GIFT CODE" autocomplete="off">
+        
+        <button id="claimBtn" class="gift-claim-btn">Redeem Now</button>
+        <button class="close-gift" onclick="closePop()">Maybe later</button>
+    </div>
+</div>
+
+<script>
+    let currentMainBalance = 12;
+    let todayIncomeAmount = 0;
+    let userVip = 0;
+
+    function updateUIStats() {
+        document.getElementById('mainBalanceDisplay').innerText = '₹' + currentMainBalance.toFixed(2);
+        document.getElementById('todayEarnDisplay').innerText = '₹' + todayIncomeAmount.toFixed(2);
+        let vipText = 'Level ' + userVip;
+        let bonusPercent = 0;
+        if(userVip === 1) bonusPercent = 5;
+        else if(userVip === 2) bonusPercent = 12;
+        else if(userVip === 3) bonusPercent = 25;
+        document.getElementById('vipBonusDisplay').innerHTML = vipText + ' · +' + bonusPercent + '%';
+    }
+    updateUIStats();
+
+    // Standard Submit Form Logic
+    document.getElementById('redeemCodeForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const codeInput = document.getElementById('redeemCodeInput');
+        let code = codeInput.value.trim();
+        
+        if(code === "") {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Empty Code',
+                text: 'Please enter a valid reward code',
+                confirmButtonColor: '#0066ff'
+            });
+            return;
+        }
+        
+        const submitBtn = document.getElementById('redeemSubmitBtn');
+        const originalBtnHtml = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+        try {
+            const response = await fetch('/system/check', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ checkin_code: code })
+            });
+            if (!response.ok) throw new Error('Network error');
+            const result = await response.json();
+            
+            if (result.status === "success") {
+                let rewardAmount = 0;
+                if (result.msg) {
+                    const match = result.msg.match(/[\d]+\.?\d*/);
+                    if(match) rewardAmount = parseFloat(match[0]);
+                }
+                if(rewardAmount === 0) rewardAmount = 2;
+                currentMainBalance += rewardAmount;
+                todayIncomeAmount += rewardAmount;
+                updateUIStats();
+                
+                Swal.fire({
+                    title: '🎉 Redeemed!',
+                    text: result.msg || `Success! ₹${rewardAmount.toFixed(2)} added.`,
+                    icon: 'success',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+                codeInput.value = '';
+                setTimeout(() => { location.reload(); }, 2000);
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Redeem Failed',
+                    text: result.msg || 'Invalid or expired code',
+                    confirmButtonColor: '#0066ff'
+                });
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnHtml;
+            }
+        } catch (error) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Connection Error',
+                text: 'Unable to reach server. Please try again.',
+                confirmButtonColor: '#0066ff'
+            });
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHtml;
+        }
+    });
+
+    // Handle Smooth Popup trigger
+    $(document).ready(function(){
+        if (!sessionStorage.getItem('giftPopShown')) {
+            setTimeout(() => { 
+                $('#giftPop').addClass('show'); 
+            }, 800); // Micro delay for premium loading feel
+        }
+    });
+
+    // Smooth Modal Close Function
+    function closePop() { 
+        $('#giftPop').removeClass('show'); 
+        sessionStorage.setItem('giftPopShown', 'true'); 
+    }
+
+    // Modal Action Claim Event
+    $('#claimBtn').click(function(){
+        let code = $('#giftCode').val().trim();
+        let $btn = $(this);
+        if(code == "") { 
+            Swal.fire('Error', 'Please enter a code', 'error'); 
+            return; 
+        }
+        $btn.prop('disabled', true);
+        $btn.html('Processing... <i class="fas fa-spinner fa-spin"></i>');
+        
+        fetch('/system/check', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ checkin_code: code })
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.status === "success") {
+                Swal.fire({
+                    title: 'Success!',
+                    text: result.msg || 'Reward added to your wallet!',
+                    icon: 'success',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+                $('#giftCode').val('');
+                setTimeout(() => { location.reload(); }, 2000);
+            } else {
+                Swal.fire('Failed', result.msg || 'Invalid or expired code', 'error');
+                $btn.prop('disabled', false);
+                $btn.html('Redeem Now');
+            }
+        })
+        .catch(error => {
+            Swal.fire('Network Error', 'Please try again', 'error');
+            $btn.prop('disabled', false);
+            $btn.html('Redeem Now');
+        });
+    });
+
+    // Cleanup scripts execution 
+    setTimeout(() => {
+        let oldCheckinCards = document.querySelectorAll('.card:has(.checkin-btn)');
+        oldCheckinCards.forEach(card => {
+            if(card.querySelector('#checkinForm')) card.remove();
+        });
+    }, 50);
+
+    window.history.replaceState({}, "", "/app/check");
+</script>
+</body>
+</html>

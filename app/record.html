@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Withdrawal Records</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* BASE RESET & VARIABLES */
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+        }
+
+        :root {
+            --black: #050b16;
+            --black2: #0b1220;
+            --blue: #0066ff;
+            --blue2: #00b7ff;
+            --border: rgba(255, 255, 255, .08);
+            --text-muted: #94a3b8;
+        }
+
+        body { 
+            background: var(--black); 
+            color: #fff; 
+            min-height: 100vh; 
+            padding-bottom: 40px; 
+            max-width: 480px;
+            margin: auto;
+        }
+
+        /* PREMIUM BLUE TOPBAR */
+        .topbar {    
+            background: linear-gradient(135deg, #020617 0%, #003b99 45%, #00b7ff 100%) !important;
+            box-shadow: 0 10px 30px rgba(0, 102, 255, .35);
+            padding: 18px; 
+            display: flex; 
+            align-items: center; 
+            position: sticky; 
+            top: 0; 
+            z-index: 100;
+        }
+
+        .back-btn {    
+            width: 36px; 
+            height: 36px; 
+            background: rgba(255, 255, 255, 0.15);    
+            border-radius: 12px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;    
+            color: #fff; 
+            text-decoration: none; 
+            font-size: 18px; 
+            transition: 0.2s;
+        }
+
+        .back-btn:active {
+            transform: scale(0.92);
+        }
+
+        .topbar-title { 
+            color: #fff; 
+            font-size: 19px; 
+            font-weight: 800; 
+            flex: 1; 
+            text-align: center; 
+            margin-right: 36px; 
+        }
+
+        .page-body { 
+            padding: 20px 16px; 
+        }
+
+        /* PREMIUM DATA CARDS (When rows exist) */
+        .record-card {    
+            background: linear-gradient(145deg, #0b1220, #050b16); 
+            border: 1px solid var(--border);
+            border-radius: 22px; 
+            margin-bottom: 16px;    
+            overflow: hidden; 
+            box-shadow: 0 15px 40px rgba(0,0,0,.5), inset 0 0 20px rgba(0,102,255,.05);
+        }
+
+        .date-badge {    
+            background: linear-gradient(90deg, var(--blue), var(--blue2)); 
+            color: #fff;    
+            padding: 6px 16px; 
+            font-size: 12px; 
+            font-weight: 700;    
+            display: inline-block; 
+            border-radius: 0 0 14px 0;
+        }
+
+        .record-rows { 
+            padding: 16px; 
+        }
+
+        .record-row {    
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;    
+            padding: 10px 0; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .record-row:last-child { 
+            border-bottom: none; 
+            padding-bottom: 0; 
+        }
+
+        .record-label { 
+            font-size: 13px; 
+            color: var(--text-muted); 
+        }
+
+        .record-value { 
+            font-size: 14px; 
+            font-weight: 700; 
+            color: #fff; 
+        }
+
+        /* STATUS BADGES PRO LOGIC */
+        .status-badge {    
+            padding: 5px 16px; 
+            border-radius: 20px;    
+            font-size: 11px; 
+            font-weight: 700; 
+            text-transform: uppercase; 
+            border: none;
+            letter-spacing: 0.5px;
+        }
+
+        .status-completed, .status-approved { 
+            background: rgba(0, 184, 148, 0.15); 
+            color: #00b894; 
+            border: 1px solid rgba(0, 184, 148, 0.3);
+        }
+
+        .status-pending, .status-processing { 
+            background: rgba(255, 111, 0, 0.15); 
+            color: #FF6F00; 
+            border: 1px solid rgba(255, 111, 0, 0.3);
+        }
+
+        .status-rejected { 
+            background: rgba(230, 57, 70, 0.15); 
+            color: #e63946; 
+            border: 1px solid rgba(230, 57, 70, 0.3);
+        }
+
+        /* PRO LEVEL EMPTY STATE */
+        .empty-state { 
+            text-align: center; 
+            padding: 80px 20px; 
+            background: linear-gradient(145deg, #0b1220, #050b16);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            box-shadow: 0 15px 40px rgba(0,0,0,.4);
+            margin-top: 20px;
+        }
+
+        .empty-state .icon-wrapper { 
+            width: 85px;
+            height: 85px;
+            margin: 0 auto 20px auto;
+            background: rgba(0, 102, 255, 0.12);
+            border: 1px solid rgba(0, 183, 255, 0.25);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 30px rgba(0, 183, 255, 0.2);
+        }
+
+        .empty-state .icon-wrapper i {
+            font-size: 36px;
+            color: var(--blue2);
+        }
+
+        .empty-state .main-msg {
+            font-size: 16px;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .empty-state .sub-msg {
+            font-size: 13px; 
+            color: var(--text-muted); 
+            margin-top: 6px; 
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">    
+    <a href="/home.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>    
+    <div class="topbar-title">Withdrawal Records</div>
+</div>
+
+<div class="page-body">    
+    <div class="empty-state">                        
+        <div class="icon-wrapper">
+            <i class="fas fa-wallet"></i>
+        </div>                        
+        <div class="main-msg">No withdrawal records yet</div>                        
+        <div class="sub-msg">Your complete withdrawal history will appear here</div>                    
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Hydra Battery - Home</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* RESET & BASE */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-main: #020617;
+            --card-bg: linear-gradient(145deg, rgba(13, 17, 23, 0.95), rgba(5, 7, 11, 0.98));
+            --blue-glow: #00f0ff;
+            --blue-primary: #0066ff;
+            --border: rgba(0, 240, 255, 0.2);
+            --text-main: #ffffff;
+            --text-muted: #8b95a7;
+            --green: #10b981;
+            --green-bg: rgba(16, 185, 129, 0.15);
+            --orange: #f59e0b;
+            --orange-bg: rgba(245, 158, 11, 0.15);
+        }
+
+        body {
+            background: var(--bg-main);
+            color: var(--text-main);
+            max-width: 480px;
+            margin: auto;
+            min-height: 100vh;
+            padding-bottom: 90px;
+        }
+
+        /* TOP BAR */
+        .topbar-home {
+            background: linear-gradient(135deg, #020617 0%, #002b66 50%, #0066ff 100%);
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 8px 30px rgba(0, 102, 255, 0.35);
+            position: sticky;
+            top: 0;
+            z-index: 90;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .topbar-title {
+            color: #fff;
+            font-size: 19px;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+
+        .topbar-icons {
+            display: flex;
+            gap: 16px;
+        }
+
+        .topbar-icons svg {
+            width: 22px;
+            height: 22px;
+            color: var(--blue-glow);
+            cursor: pointer;
+            filter: drop-shadow(0 0 5px var(--blue-glow));
+            transition: transform 0.2s;
+        }
+
+        .topbar-icons svg:active {
+            transform: scale(0.9);
+        }
+
+        /* BANNER */
+        .banner-slider {
+            height: 210px;
+            overflow: hidden;
+            border-radius: 0 0 24px 24px;
+            position: relative;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .banner-slide {
+            width: 100%;
+            height: 100%;
+        }
+
+        .banner-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* QUICK MENU */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            padding: 16px 14px;
+        }
+
+        .qa-item {
+            text-decoration: none;
+            color: white;
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+
+        .qa-item:active {
+            transform: scale(0.93);
+        }
+
+        .qa-icon {
+            height: 58px;
+            width: 58px;
+            margin: auto;
+            border-radius: 20px;
+            background: linear-gradient(145deg, rgba(0, 102, 255, 0.15), rgba(0, 240, 255, 0.05));
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            position: relative;
+        }
+
+        .qa-icon svg {
+            color: var(--blue-glow);
+            width: 24px;
+            height: 24px;
+            filter: drop-shadow(0 0 6px rgba(0, 240, 255, 0.4));
+        }
+
+        .qa-label {
+            font-size: 12px;
+            color: #d1d5db;
+            display: block;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        /* PLAN CARD */
+        .plan-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            margin: 14px;
+            padding: 20px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6);
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+
+        .plan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .plan-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .plan-badge {
+            background: linear-gradient(90deg, var(--blue-primary), var(--blue-glow));
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.3);
+        }
+
+        .plan-info-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 15px;
+        }
+
+        .plan-img-wrapper {
+            width: 76px;
+            height: 76px;
+            border-radius: 18px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: rgba(0, 240, 255, 0.05);
+            border: 1px solid var(--border);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.15);
+        }
+
+        .plan-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .plan-stats {
+            display: flex;
+            gap: 24px;
+        }
+
+        .plan-stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .plan-stat .val {
+            color: var(--blue-glow);
+            font-size: 20px;
+            font-weight: 900;
+            text-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+        }
+
+        .plan-stat .lbl {
+            color: var(--text-muted);
+            font-size: 11px;
+            margin-top: 3px;
+            font-weight: 600;
+        }
+
+        .plan-price {
+            margin-top: 16px;
+            font-size: 18px;
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        /* BUTTON / TIMER */
+        .plan-timer {
+            width: 100%;
+            margin-top: 14px;
+            padding: 14px;
+            border-radius: 35px;
+            border: none;
+            background: linear-gradient(90deg, var(--blue-primary), var(--blue-glow));
+            color: white;
+            font-size: 16px;
+            font-weight: 900;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: transform 0.2s;
+        }
+
+        .plan-timer:active {
+            transform: scale(0.98);
+        }
+
+        /* LIVE FEED */
+        .feed-wrapper {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            margin: 14px;
+            height: 210px;
+            overflow: hidden;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6);
+            position: relative;
+        }
+
+        .feed-scroll {
+            display: flex;
+            flex-direction: column;
+            animation: scrollFeed 25s linear infinite;
+        }
+
+        @keyframes scrollFeed {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-50%); }
+        }
+
+        .feed-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .feed-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .feed-text { flex-grow: 1; }
+
+        .feed-name {
+            font-weight: 700;
+            font-size: 13px;
+            color: #ffffff;
+        }
+
+        .feed-desc {
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .feed-time {
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* BOTTOM NAV (PROMOTION REMOVED - 3 ITEMS ONLY) */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: rgba(2, 6, 23, 0.95);
+            backdrop-filter: blur(16px);
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px solid var(--border);
+            z-index: 100;
+            padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            color: var(--text-muted);
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .nav-item svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .nav-item.active {
+            color: var(--blue-glow);
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+
+        /* WELCOME MODAL */
+        .welcome-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease-in-out;
+        }
+
+        .welcome-modal.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .welcome-content {
+            width: 100%;
+            max-width: 400px;
+            background: linear-gradient(145deg, #0b1329, #030712);
+            border: 1px solid var(--blue-glow);
+            padding: 25px;
+            border-radius: 28px;
+            box-shadow: 0 0 40px rgba(0, 240, 255, 0.25);
+            position: relative;
+            transform: scale(0.7) translateY(40px);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .welcome-modal.show .welcome-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-close-icon {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            cursor: pointer;
+            color: var(--text-muted);
+            padding: 5px;
+            z-index: 10;
+        }
+
+        .modal-close-icon:hover { color: #fff; }
+
+        .modal-close-icon svg {
+            width: 22px;
+            height: 22px;
+            display: block;
+        }
+
+        .welcome-content h2 {
+            color: var(--blue-glow);
+            font-size: 20px;
+            font-weight: 900;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+        }
+
+        .rules-list {
+            background: rgba(3, 7, 18, 0.6);
+            border-radius: 18px;
+            padding: 16px;
+            margin: 16px 0;
+            border: 1px solid var(--border);
+        }
+
+        .rules-list p {
+            margin: 8px 0;
+            color: #d1d5db;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .welcome-tg-btn {
+            background: linear-gradient(90deg, var(--blue-primary), var(--blue-glow));
+            color: white;
+            padding: 14px;
+            border-radius: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 14px;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+        }
+
+        /* NOTIFICATION */
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 40px);
+            max-width: 440px;
+            padding: 14px 20px;
+            border-radius: 14px;
+            color: white;
+            z-index: 9999;
+            font-size: 13px;
+            font-weight: 700;
+            display: none;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+        }
+
+        .notification.success { background: var(--green); }
+        .notification.error { background: #ef4444; }
+        .notification.info { background: var(--blue-primary); }
+    </style>
+</head>
+
+<body>
+
+    <div class="topbar-home">
+        <div class="topbar-title">Hydra Battery</div>
+        <div class="topbar-icons">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+                <path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20" />
+            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 01-3.46 0" />
+            </svg>
+        </div>
+    </div>
+
+    <div class="banner-slider">
+        <div class="banner-slide">
+            <img src="hydra.jpeg" alt="Banner">
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="quick-actions">
+            <a href="/app/check.html" class="qa-item">
+                <div class="qa-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 11 12 14 22 4" />
+                        <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+                    </svg>
+                </div>
+                <span class="qa-label">CheckIn</span>
+            </a>
+            <a href="/app/record.html" class="qa-item">
+                <div class="qa-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                        <polyline points="10 9 9 9 8 9" />
+                    </svg>
+                </div>
+                <span class="qa-label">Record</span>
+            </a>
+            <a href="/app/purchase.html" class="qa-item">
+                <div class="qa-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+                        <line x1="3" y1="6" x2="21" y2="6" />
+                        <path d="M16 10a4 4 0 01-8 0" />
+                    </svg>
+                </div>
+                <span class="qa-label">Products</span>
+            </a>
+            <a href="/app/recharge.html" class="qa-item">
+                <div class="qa-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12H19M12 5l7 7-7 7" />
+                    </svg>
+                </div>
+                <span class="qa-label">Recharge</span>
+            </a>
+            <a href="/app/withdrall.html" class="qa-item">
+                <div class="qa-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="5" width="20" height="14" rx="2" />
+                        <line x1="2" y1="10" x2="22" y2="10" />
+                    </svg>
+                </div>
+                <span class="qa-label">Withdraw</span>
+            </a>
+            <a href="https://t.me/Exidecustomersupport" target="_blank" rel="noopener" class="qa-item">
+                <div class="qa-icon" style="background: linear-gradient(135deg, rgba(0,162,255,0.2), rgba(0,240,255,0.1));">
+                    <svg viewBox="0 0 24 24" fill="white" width="22" height="22">
+                        <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.833.941z" />
+                    </svg>
+                </div>
+                <span class="qa-label">Support</span>
+            </a>
+        </div>
+
+        <div class="plan-card">
+            <div class="plan-header">
+                <div class="plan-title">Daily Income Daily Withdrawal</div>
+                <div class="plan-badge">Days: 3</div>
+            </div>
+            <div class="plan-info-row">
+                <div class="plan-img-wrapper">
+                    <img src="hydraB.png" alt="Product">
+                </div>
+                <div class="plan-stats">
+                    <div class="plan-stat">
+                        <span class="val">₹350</span>
+                        <span class="lbl">Daily Profit</span>
+                    </div>
+                    <div class="plan-stat">
+                        <span class="val">₹1050</span>
+                        <span class="lbl">Total Income</span>
+                    </div>
+                </div>
+            </div>
+            <div class="plan-price">Price: ₹299</div>
+            <form method="POST" onsubmit="event.preventDefault(); purchaseProduct(4);">
+                <input type="hidden" name="plan_id" value="4">
+                <button type="submit" class="plan-timer" id="timer">24:00:00</button>
+            </form>
+        </div>
+
+        <!-- LIVE TRANSACTION FEED -->
+        <div class="feed-wrapper">
+            <div class="feed-scroll" id="feedScroll">
+                <div class="feed-item"><div class="feed-avatar" style="background: var(--orange-bg);">💸</div><div class="feed-text"><div class="feed-name">User 9876****23</div><div class="feed-desc" style="color: var(--orange); font-weight:700;">Withdrew ₹6,830 successfully</div></div><div class="feed-time">17:48</div></div>
+                <div class="feed-item"><div class="feed-avatar" style="background: var(--green-bg);">💰</div><div class="feed-text"><div class="feed-name">User 8123****47</div><div class="feed-desc" style="color: var(--green); font-weight:700;">Deposited ₹2,000 successfully</div></div><div class="feed-time">17:35</div></div>
+                <div class="feed-item"><div class="feed-avatar" style="background: var(--orange-bg);">💸</div><div class="feed-text"><div class="feed-name">User 8765****19</div><div class="feed-desc" style="color: var(--orange); font-weight:700;">Withdrew ₹12,400 successfully</div></div><div class="feed-time">17:15</div></div>
+                <div class="feed-item"><div class="feed-avatar" style="background: var(--orange-bg);">💸</div><div class="feed-text"><div class="feed-name">User 7890****55</div><div class="feed-desc" style="color: var(--orange); font-weight:700;">Withdrew ₹3,500 successfully</div></div><div class="feed-time">16:50</div></div>
+                <div class="feed-item"><div class="feed-avatar" style="background: var(--green-bg);">💰</div><div class="feed-text"><div class="feed-name">User 9012****88</div><div class="feed-desc" style="color: var(--green); font-weight:700;">Deposited ₹5,000 successfully</div></div><div class="feed-time">16:30</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CLEAN 3-ITEM BOTTOM NAV (NO PROMOTION) -->
+    <nav class="bottom-nav">
+        <a href="/home.html" class="nav-item active">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+            </svg>
+            <span>Home</span>
+        </a>
+        <a href="/app/products.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <path d="M16 10a4 4 0 01-8 0" />
+            </svg>
+            <span>Products</span>
+        </a>
+        <a href="/app/my.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+            </svg>
+            <span>Profile</span>
+        </a>
+    </nav>
+
+    <!-- WELCOME MODAL -->
+    <div class="welcome-modal" id="welcomeModal">
+        <div class="welcome-content">
+            <div class="modal-close-icon" onclick="closeWelcome()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </div>
+
+            <h2>Important Notice</h2>
+
+            <div class="rules-list">
+                <p><strong>📌 Platform Rules:</strong></p>
+                <p>💰 Minimum Recharge: ₹299</p>
+                <p>💸 Minimum Withdrawal: ₹160</p>
+                <p>⏰ Payout Time: 7:00 AM - 6:00 PM</p>
+                <p>✅ Withdrawals processed within 24 hours</p>
+            </div>
+
+            <a href="https://t.me/exide_official" target="_blank" rel="noopener noreferrer" class="welcome-tg-btn">
+                <svg viewBox="0 0 24 24" fill="white" width="20" height="20">
+                    <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.833.941z" />
+                </svg>
+                Join Telegram Channel
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function notify(type, message) {
+            $('.notification').remove();
+            const notification = $('<div class="notification ' + type + '">' + message + '</div>');
+            $('body').append(notification);
+            notification.fadeIn(200);
+            setTimeout(function () {
+                notification.fadeOut(300, function () {
+                    $(this).remove();
+                });
+            }, 3000);
+        }
+
+        function navigate(url) {
+            window.location.href = url;
+        }
+
+        function purchaseProduct(id) {
+            $.get("/system/product", { id: id }, (response) => {
+                let data = typeof response === "string" ? JSON.parse(response) : response;
+                if (data.status === "success") {
+                    notify("success", data.msg);
+                    setTimeout(() => location.reload(), 1500);
+                } else if (data.msg === "Insufficient Balance, Please Recharge Wallet to Continue") {
+                    notify("error", data.msg);
+                    setTimeout(() => navigate("/app/recharge"), 2000);
+                } else {
+                    notify("error", data.msg || "Purchase failed");
+                }
+            }).fail(function () {
+                notify("error", "Fund Is Very Low. Dipsoite And Please try again.");
+            });
+        }
+
+        function closeWelcome() {
+            $('#welcomeModal').removeClass('show');
+        }
+
+        $(document).ready(function() {
+            setTimeout(function() {
+                $('#welcomeModal').addClass('show');
+            }, 300);
+
+            const timerElement = document.getElementById('timer');
+            if (timerElement) {
+                let timerEnd = localStorage.getItem('exide_plan_timer');
+
+                if (!timerEnd) {
+                    timerEnd = new Date().getTime() + (24 * 60 * 60 * 1000);
+                    localStorage.setItem('exide_plan_timer', timerEnd);
+                }
+
+                function updateCountdown() {
+                    const now = new Date().getTime();
+                    const distance = timerEnd - now;
+
+                    if (distance <= 0) {
+                        timerElement.textContent = "00:00:00";
+                        clearInterval(countdownInterval);
+                        return;
+                    }
+
+                    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                    const displayHours = String(hours).padStart(2, '0');
+                    const displayMinutes = String(minutes).padStart(2, '0');
+                    const displaySeconds = String(seconds).padStart(2, '0');
+
+                    timerElement.textContent = displayHours + ":" + displayMinutes + ":" + displaySeconds;
+                }
+
+                updateCountdown();
+                const countdownInterval = setInterval(updateCountdown, 1000);
+            }
+        });
+    </script>
+</body>
+
+</html>

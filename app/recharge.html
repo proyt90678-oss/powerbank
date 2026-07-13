@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>VIP Recharge Wallet</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+    --bg: #030712;
+    --card-bg: linear-gradient(145deg, rgba(11, 19, 41, 0.9), rgba(3, 7, 18, 0.95));
+    --primary: #0066ff;
+    --accent: #00f0ff;
+    --text: #ffffff;
+    --text-muted: #94a3b8;
+    --border: rgba(0, 240, 255, 0.2);
+    --glow: rgba(0, 240, 255, 0.25);
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 40px;
+    max-width: 480px;
+    margin: auto;
+    min-height: 100vh;
+}
+
+/* TOPBAR */
+.page-topbar {
+    background: linear-gradient(135deg, #020617 0%, #003b99 50%, #00f0ff 100%);
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 8px 25px rgba(0, 102, 255, 0.35);
+}
+
+.back-btn {
+    width: 36px;
+    height: 36px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    text-decoration: none;
+    font-size: 18px;
+    backdrop-filter: blur(8px);
+    transition: 0.2s;
+}
+
+.back-btn:active { transform: scale(0.9); }
+
+.topbar-title {
+    font-size: 18px;
+    font-weight: 800;
+    flex: 1;
+    text-align: center;
+    margin-right: 36px;
+    letter-spacing: -0.3px;
+}
+
+.container { padding: 20px 16px; }
+
+/* CARD CONTAINER */
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.balance-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(135deg, rgba(0, 102, 255, 0.15), rgba(0, 240, 255, 0.05));
+}
+
+.balance-val {
+    font-size: 34px;
+    font-weight: 900;
+    color: var(--accent);
+    text-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+}
+
+/* SECTION TITLE */
+.section-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* PLAN CARDS GRID */
+.plans-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.plan-card {
+    background: rgba(11, 19, 41, 0.8);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.plan-card:hover, .plan-card.selected {
+    border-color: var(--accent);
+    background: linear-gradient(145deg, rgba(0, 102, 255, 0.25), rgba(11, 19, 41, 0.95));
+    box-shadow: 0 0 25px var(--glow);
+    transform: translateY(-2px);
+}
+
+.plan-card.selected::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 6px;
+    background: linear-gradient(180deg, var(--primary), var(--accent));
+}
+
+.plan-card h4 {
+    font-size: 22px;
+    font-weight: 900;
+    color: #fff;
+}
+
+.plan-card p {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-top: 2px;
+}
+
+.plan-tag {
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    color: var(--accent);
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.plan-tag.ultra {
+    background: rgba(121, 40, 202, 0.2);
+    border-color: rgba(121, 40, 202, 0.5);
+    color: #c084fc;
+}
+
+/* PAYMENT AREA */
+#paymentArea {
+    display: none;
+    text-align: center;
+    animation: fadeIn 0.35s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.qr-box {
+    background: #ffffff;
+    padding: 16px;
+    border-radius: 22px;
+    display: inline-block;
+    border: 4px solid var(--accent);
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.3);
+    margin: 15px 0;
+}
+
+.main-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 40px;
+    border: none;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 0 25px var(--glow);
+    transition: 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.main-btn:active { transform: scale(0.97); }
+
+.upi-copy-box {
+    background: rgba(0, 240, 255, 0.05);
+    border: 1px dashed var(--accent);
+    padding: 12px 16px;
+    border-radius: 18px;
+    margin-top: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.copy-btn {
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.utr-box {
+    margin-top: 20px;
+    background: rgba(3, 7, 18, 0.8);
+    padding: 18px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: left;
+}
+
+.utr-box label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.utr-box input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(11, 19, 41, 0.9);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    outline: none;
+}
+
+.utr-box input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+}
+
+.btn-confirm {
+    background: linear-gradient(90deg, #00b894, #00cec9);
+    box-shadow: 0 0 25px rgba(0, 184, 148, 0.4);
+    margin-top: 12px;
+}
+
+/* NOTIFICATION TOAST */
+.notification {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 24px;
+    border-radius: 50px;
+    color: #fff;
+    font-weight: 700;
+    z-index: 2000;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+    font-size: 14px;
+}
+.notification.success { background: #10b981; }
+.notification.error { background: #ef4444; }
+</style>
+</head>
+<body>
+
+<div class="page-topbar">
+    <a href="/home.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+    <div class="topbar-title">VIP Recharge</div>
+</div>
+
+<div class="container">
+    
+    <!-- BALANCE CARD -->
+    <div class="card balance-card">
+        <div>
+            <div style="font-size: 12px; color: var(--text-muted); font-weight: 700;">CURRENT BALANCE</div>
+            <div class="balance-val">₹12.00</div>
+        </div>
+        <div style="font-size: 32px;">💰</div>
+    </div>
+
+    <!-- RECHARGE PACKAGES -->
+    <div class="card">
+        <div class="section-title"><i class="fas fa-bolt"></i> Select Deposit Pack</div>
+
+        <div class="plans-grid">
+            <div class="plan-card" onclick="selectPack(299, 'Add299', this)">
+                <div>
+                    <h4>₹299</h4>
+                    <p>Auto Note: <strong style="color: var(--accent);">Add299</strong></p>
+                </div>
+                <div class="plan-tag">STARTER</div>
+            </div>
+
+            <div class="plan-card" onclick="selectPack(599, 'Add599', this)">
+                <div>
+                    <h4>₹599</h4>
+                    <p>Auto Note: <strong style="color: var(--accent);">Add599</strong></p>
+                </div>
+                <div class="plan-tag">VIP PRO</div>
+            </div>
+
+            <div class="plan-card" onclick="selectPack(999, 'Add999', this)">
+                <div>
+                    <h4>₹999</h4>
+                    <p>Auto Note: <strong style="color: var(--accent);">Add999</strong></p>
+                </div>
+                <div class="plan-tag ultra">ULTRA</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DYNAMIC PAYMENT DISPLAY PANEL -->
+    <div id="paymentArea" class="card">
+        <div class="section-title" style="justify-content: center;"><i class="fas fa-qrcode"></i> Scan Or Pay Directly</div>
+        
+        <div class="qr-box">
+            <div id="qrcode"></div>
+        </div>
+
+        <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+            Auto Note Attached: <strong id="noteDisplay" style="color: var(--accent); font-size: 15px;">-</strong>
+        </div>
+
+        <!-- AUTO DEEP LINK -->
+        <a id="payLinkBtn" href="#" class="main-btn">
+            <i class="fas fa-wallet"></i> Pay Via UPI App
+        </a>
+
+        <!-- UPI COPY BOX -->
+        <div class="upi-copy-box">
+            <span id="upiText">alfezkhan@ybl</span>
+            <button class="copy-btn" onclick="copyUPI()"><i class="fas fa-copy"></i> COPY</button>
+        </div>
+
+        <!-- UTR SUBMISSION -->
+        <div class="utr-box">
+            <label>ENTER 12-DIGIT UTR / REFERENCE NO.</label>
+            <input type="text" id="utrInput" maxlength="12" placeholder="e.g. 412356789012">
+            <button class="main-btn btn-confirm" onclick="submitDeposit()">
+                <i class="fas fa-check-circle"></i> Submit Payment
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const targetUPI = "alfezkhan@ybl";
+    const payeeName = "Recharge Wallet";
+
+    let selectedAmt = 0;
+    let selectedNote = "";
+
+    function notify(type, msg) {
+        $('.notification').remove();
+        const el = $(`<div class="notification ${type}">${msg}</div>`);
+        $('body').append(el);
+        setTimeout(() => el.fadeOut(300, () => el.remove()), 3000);
+    }
+
+    function selectPack(amount, note, cardEl) {
+        selectedAmt = amount;
+        selectedNote = note;
+
+        $('.plan-card').removeClass('selected');
+        $(cardEl).addClass('selected');
+
+        $('#noteDisplay').text(note);
+
+        // CREATE UPI INTENT LINK WITH AUTO NOTE PARAMETER (tn)
+        const upiURI = `upi://pay?pa=${targetUPI}&pn=${encodeURIComponent(payeeName)}&am=${amount}&tn=${encodeURIComponent(note)}&cu=INR`;
+
+        // GENERATE DYNAMIC QR CODE
+        $('#qrcode').html('');
+        new QRCode(document.getElementById("qrcode"), {
+            text: upiURI,
+            width: 170,
+            height: 170,
+            colorDark: "#030712",
+            colorLight: "#ffffff"
+        });
+
+        // UPDATE PAY BUTTON INTENT
+        $('#payLinkBtn').attr('href', upiURI);
+
+        // DISPLAY PAYMENT SECTION & SMOOTH SCROLL
+        $('#paymentArea').fadeIn(300);
+        $('html, body').animate({
+            scrollTop: $("#paymentArea").offset().top - 20
+        }, 400);
+    }
+
+    function copyUPI() {
+        navigator.clipboard.writeText(targetUPI);
+        notify("success", "UPI ID Copied Successfully!");
+    }
+
+    function submitDeposit() {
+        const utr = $('#utrInput').val().trim();
+
+        if (utr.length !== 12 || isNaN(utr)) {
+            notify("error", "Enter valid 12-Digit UTR / Reference No.");
+            return;
+        }
+
+        // AJAX SUBMISSION TO BACKEND
+        $.ajax({
+            url: "/recharge/rechargeSave",
+            method: "POST",
+            contentType: "application/json",
+            data: JSON.stringify({
+                amount: selectedAmt,
+                note: selectedNote,
+                utr: utr
+            }),
+            success: function(res) {
+                notify("success", "Recharge request submitted successfully!");
+                $('#utrInput').val('');
+            },
+            error: function() {
+                notify("error", "Submission failed. Please try again.");
+            }
+        });
+    }
+
+    // URL HISTORY CLEANUP
+    window.history.replaceState({}, "", "/app/recharge");
+</script>
+
+</body>
+</html>
